@@ -1,0 +1,27 @@
+# /etc/systemd/system/forma-api.service
+# Установка:
+#   sudo useradd --system --home /srv/forma --shell /usr/sbin/nologin forma
+#   sudo install -d -o forma -g forma -m 700 /var/lib/forma
+#   sudo cp deploy/api.env.example /etc/forma/api.env  (права 600, владелец root или forma)
+#   sudo systemctl daemon-reload && sudo systemctl enable --now forma-api
+[Unit]
+Description=Forma API (Fastify + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+User=forma
+Group=forma
+WorkingDirectory=/srv/forma/backend
+EnvironmentFile=/etc/forma/api.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/forma
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+# Демо-конфиг Caddy для сайта «Форма».
+# Замените forma.example.com на свой домен и путь /srv/forma на папку проекта.
+# Caddy сам получит и продлит HTTPS-сертификат Let's Encrypt.
+#
+# Запуск: caddy run --config deploy/Caddyfile
+
+forma.example.com {
+	encode zstd gzip
+	root * /srv/forma/frontend/dist
+
+	# Заголовки безопасности. CSP разрешает скрипты и iframe только
+	# своего домена и Yandex SmartCaptcha.
+	header {
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' https://smartcaptcha.yandexcloud.net; frame-src https://smartcaptcha.yandexcloud.net; connect-src 'self' https://smartcaptcha.yandexcloud.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+
+	# Хешированные файлы Vite неизменны — кешируем надолго.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	# HTML не кешируем, чтобы новые релизы подхватывались сразу.
+	@html path / /index.html /admin
+	header @html Cache-Control "no-cache"
+
+	# API проксируется на Fastify (слушает только 127.0.0.1:3001).
+	reverse_proxy /api/* 127.0.0.1:3001
+
+	# SPA: /admin и любые адреса отдают index.html.
+	try_files {path} /index.html
+	file_server
+}

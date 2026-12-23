@@ -1,0 +1,16 @@
+{
+  "name": "forma-root",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "dev": "node run.js --dev",
+    "build": "npm run build --prefix frontend",
+    "prestart": "npm run build",
+    "start": "node run.js",
+    "test": "npm test --prefix backend"
+  }
+}
