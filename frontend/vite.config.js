@@ -18,10 +18,12 @@ const http = {
 };
 
 export default defineConfig({
+  base: "./",
   plugins: [react(), tailwindcss()],
   server: { ...http, fs: { allow: [import.meta.dirname] } },
   preview: {
     ...http,
+    allowedHosts: [".trycloudflare.com"],
     headers: {
       ...headers,
       "Content-Security-Policy":

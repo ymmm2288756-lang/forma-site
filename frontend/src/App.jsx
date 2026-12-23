@@ -1,3 +1,7 @@
+const img = (file) => import.meta.env.BASE_URL + "img/" + file;
+
+const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "1";
+
 import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import {
@@ -233,7 +237,7 @@ function Hero() {
         <div className="hero-visual">
           <figure className="hero-photo">
             <img
-              src="/img/hero.webp"
+              src={img("hero.webp")}
               alt="Светлая гостиная с диваном, креслами и растениями после ремонта"
               width="1400"
               height="933"
@@ -669,7 +673,7 @@ function About() {
       <div className="wrap about-grid">
         <div className="about-visual reveal">
           <img
-            src="/img/project-05.webp"
+            src={img("project-05.webp")}
             alt="Светлая гостиная с диваном и растениями после комплексного ремонта"
             loading="lazy"
             width="700"
@@ -886,6 +890,12 @@ function Contact({ kind, setKind, note, setNote, onPrivacy }) {
       const token = window.smartCaptcha.getResponse(captchaId.current);
       if (!token) return report("Подтвердите, что вы не робот");
       payload.captchaToken = token;
+    }
+    if (STATIC_DEMO) {
+      report(
+        "Это статическая демонстрация на GitHub Pages: заявка не отправлена. Форма и админка работают при локальном запуске (npm start).",
+      );
+      return;
     }
     setPending(true);
     report("Отправляем…");
@@ -1246,7 +1256,7 @@ function Footer({ onPrivacy }) {
         <span>© 2026 Форма. Демонстрационный сайт.</span>
         <span>
           Демо-концепт: не официальный сайт компании, цены и контакты
-          демонстрационные. <a href="/admin">Админка</a>
+          демонстрационные. {!STATIC_DEMO && <a href="/admin">Админка</a>}
         </span>
       </div>
     </footer>
